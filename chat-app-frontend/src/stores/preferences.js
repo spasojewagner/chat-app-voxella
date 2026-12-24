@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const ACCENTS = [
   { id: "violet", label: "Violet", swatch: "#7c3aed" },
   { id: "blue", label: "Blue", swatch: "#2563eb" },
-  { id: "emerald", label: "Emerald", swatch: "#059669" },
+  { id: "emerald", label: "Emerald", swatch: "#047857" },
   { id: "rose", label: "Rose", swatch: "#e11d48" },
   { id: "amber", label: "Amber", swatch: "#d97706" },
 ];

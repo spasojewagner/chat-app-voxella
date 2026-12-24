@@ -106,7 +106,7 @@ export const MessageBubble = memo(function MessageBubble({ message, mine, first,
                 <Meta
                   message={message}
                   mine={mine}
-                  className={cn("absolute right-3 bottom-2", mine ? "text-accent-fg/75" : "text-faint")}
+                  className={cn("absolute right-3 bottom-2", mine ? "text-accent-fg" : "text-faint")}
                 />
               </p>
             )}

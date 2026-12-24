@@ -48,6 +48,7 @@ export function Avatar({ name, src, size = "md", online = false, className }) {
       {online && (
         <span
           className={cn(DOT[size], "absolute right-0 bottom-0 rounded-full bg-success ring-2 ring-surface")}
+          role="img"
           aria-label="Online"
         />
       )}

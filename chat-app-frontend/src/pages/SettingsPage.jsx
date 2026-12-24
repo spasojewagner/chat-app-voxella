@@ -17,7 +17,7 @@ export default function SettingsPage() {
   const logout = useAuth((s) => s.logout);
 
   return (
-    <div className="scroll-thin h-full overflow-y-auto">
+    <main className="scroll-thin h-full overflow-y-auto">
       <div className="mx-auto max-w-2xl px-4 pt-4 pb-16 sm:px-6 sm:pt-8">
         <header className="mb-6 flex items-center gap-2">
           <Link
@@ -42,7 +42,7 @@ export default function SettingsPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

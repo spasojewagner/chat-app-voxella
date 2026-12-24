@@ -51,7 +51,8 @@ export default function ChatPage() {
   const showChat = isDesktop || Boolean(conversationId);
 
   return (
-    <div className="flex h-full overflow-hidden bg-bg md:gap-3 md:p-3">
+    <main className="flex h-full overflow-hidden bg-bg md:gap-3 md:p-3">
+      <h1 className="sr-only">Conversations</h1>
       {showList && <Sidebar onNewChat={openNewChat} className="w-full md:w-[340px] lg:w-[360px]" />}
 
       {showChat &&
@@ -72,6 +73,6 @@ export default function ChatPage() {
 
       <NewChatDialog open={newChatOpen} onClose={() => setNewChatOpen(false)} />
       <Lightbox />
-    </div>
+    </main>
   );
 }

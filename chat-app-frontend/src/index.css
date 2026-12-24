@@ -12,13 +12,14 @@
   --surface-3: #eaeaf0;
   --fg: #15151c;
   --muted: #676779;
-  --faint: #9d9daf;
+  --faint: #666678;
   --line: #e6e6ee;
   --chat: #fafafc;
   --bubble-in: #efeff4;
   --danger: #dc2626;
-  --success: #16a34a;
+  --success: #15803d;
   --accent: #7c3aed;
+  --accent-text: #6d28d9;
   --accent-fg: #ffffff;
   --shadow: 0 1px 2px rgb(16 16 32 / 0.06), 0 8px 24px -12px rgb(16 16 32 / 0.18);
   color-scheme: light;
@@ -31,7 +32,7 @@
   --surface-3: #24242e;
   --fg: #ececf3;
   --muted: #9d9daf;
-  --faint: #6b6b7d;
+  --faint: #8b8b9e;
   --line: #23232c;
   --chat: #0e0e13;
   --bubble-in: #1f1f28;
@@ -41,16 +42,17 @@
   color-scheme: dark;
 }
 
-[data-accent="violet"] { --accent: #7c3aed; }
-[data-accent="blue"] { --accent: #2563eb; }
-[data-accent="emerald"] { --accent: #059669; }
-[data-accent="rose"] { --accent: #e11d48; }
-[data-accent="amber"] { --accent: #d97706; }
-[data-theme="dark"][data-accent="violet"] { --accent: #8b5cf6; }
-[data-theme="dark"][data-accent="blue"] { --accent: #3b82f6; }
-[data-theme="dark"][data-accent="emerald"] { --accent: #10b981; }
-[data-theme="dark"][data-accent="rose"] { --accent: #f43f5e; }
-[data-theme="dark"][data-accent="amber"] { --accent: #f59e0b; --accent-fg: #1c1206; }
+/* Per accent: the fill, and the same colour as text on the surfaces of each theme. */
+[data-accent="violet"] { --accent: #7c3aed; --accent-text: #6d28d9; }
+[data-accent="blue"] { --accent: #2563eb; --accent-text: #1d4ed8; }
+[data-accent="emerald"] { --accent: #047857; --accent-text: #047857; }
+[data-accent="rose"] { --accent: #e11d48; --accent-text: #be123c; }
+[data-accent="amber"] { --accent: #d97706; --accent-text: #92400e; --accent-fg: #1c1206; }
+[data-theme="dark"][data-accent="violet"] { --accent-text: #a78bfa; }
+[data-theme="dark"][data-accent="blue"] { --accent-text: #60a5fa; }
+[data-theme="dark"][data-accent="emerald"] { --accent-text: #34d399; }
+[data-theme="dark"][data-accent="rose"] { --accent-text: #fb7185; }
+[data-theme="dark"][data-accent="amber"] { --accent-text: #fbbf24; }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -68,6 +70,7 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-accent: var(--accent);
+  --text-color-accent: var(--accent-text);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
   --color-accent-strong: color-mix(in oklab, var(--accent) 82%, black);
