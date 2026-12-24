@@ -124,6 +124,25 @@ describe("read receipts", () => {
     expect(read).toEqual({ "mine-old": true, theirs: false, "mine-new": false });
   });
 
+  it("survive the slower HTTP response to the message they are for", async () => {
+    withThread([]);
+    let respond;
+    vi.spyOn(api, "post").mockReturnValue(new Promise((r) => (respond = r)));
+    const sending = useChat.getState().send("c1", { text: "hello" });
+    const [{ clientId }] = useChat.getState().threads.c1.messages;
+    const saved = message("m1", { senderId: ME, receiverId: "peer-c1", clientId });
+    const lastMessage = { _id: "m1", senderId: ME, text: "hello", createdAt: saved.createdAt, seen: false };
+    const payload = { message: saved, conversation: conversation("c1", { lastMessage }) };
+
+    useChat.getState().receiveMessage(payload);
+    useChat.getState().receiveRead({ conversationId: "c1", readerId: "peer-c1", readAt: "2026-10-10T10:06:00.000Z" });
+    respond({ data: payload });
+    await sending;
+
+    expect(useChat.getState().threads.c1.messages[0].readAt).toBe("2026-10-10T10:06:00.000Z");
+    expect(useChat.getState().conversations.c1.lastMessage.seen).toBe(true);
+  });
+
   it("clear the unread badge when I read the conversation in another tab", () => {
     useChat.setState({ conversations: { c1: conversation("c1", { unreadCount: 4 }) } });
 

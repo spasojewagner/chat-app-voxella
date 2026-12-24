@@ -221,16 +221,17 @@ export const useChat = create((set, get) => {
     // ---- events (socket and HTTP responses) ----
 
     receiveMessage({ message, conversation }) {
-      const { me } = get();
-      if (conversation) get().upsertConversation(conversation);
+      const { me, threads } = get();
       const id = String(message.conversationId);
+      // My own message comes back twice, over the socket and as the HTTP response. The second copy
+      // can be older than a read receipt that came in between.
+      if (threads[id]?.messages.some((m) => m._id === message._id)) return;
+      if (conversation) get().upsertConversation(conversation);
 
       set((s) => {
         const thread = s.threads[id];
         if (!thread?.loaded) return {};
-        const index = thread.messages.findIndex(
-          (m) => (message.clientId && m.clientId === message.clientId) || m._id === message._id,
-        );
+        const index = message.clientId ? thread.messages.findIndex((m) => m.clientId === message.clientId) : -1;
         let messages;
         if (index === -1) {
           messages = [...thread.messages, message];
