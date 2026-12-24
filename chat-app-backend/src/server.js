@@ -23,8 +23,17 @@ const app = createApp({ env, logger, storage, realtime, frontendDist });
 const server = http.createServer(app);
 realtime.attach(server);
 
-await mongoose.connect(env.MONGO_URI);
-logger.info({ db: mongoose.connection.name }, "MongoDB connected");
+// The site opens even while the database is away; /api answers 503 until it is back.
+async function connectDatabase() {
+  try {
+    await mongoose.connect(env.MONGO_URI);
+    logger.info({ db: mongoose.connection.name }, "MongoDB connected");
+  } catch (error) {
+    logger.error({ err: error }, "MongoDB can't be reached, trying again in 30 seconds");
+    setTimeout(connectDatabase, 30_000);
+  }
+}
+connectDatabase();
 
 server.listen(env.PORT, () => {
   logger.info(

@@ -5,6 +5,7 @@ import express from "express";
 import helmet from "helmet";
 import mongoose from "mongoose";
 import { pinoHttp } from "pino-http";
+import { HttpError } from "./lib/http-error.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { apiLimiter } from "./middleware/rate-limit.js";
 import { authRoutes } from "./routes/auth.js";
@@ -40,9 +41,13 @@ export function createApp({ env, logger, storage, realtime, frontendDist = null 
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
+  const databaseUp = () => mongoose.connection.readyState === 1;
   app.get("/api/health", (_req, res) => {
-    const db = mongoose.connection.readyState === 1 ? "up" : "down";
-    res.status(db === "up" ? 200 : 503).json({ status: db === "up" ? "ok" : "degraded", db });
+    res.status(databaseUp() ? 200 : 503).json(databaseUp() ? { status: "ok", db: "up" } : { status: "degraded", db: "down" });
+  });
+  app.use("/api", (_req, _res, next) => {
+    if (!databaseUp()) throw new HttpError(503, "The database can't be reached right now. Please try again in a minute.", "DATABASE_DOWN");
+    next();
   });
 
   app.use("/api", apiLimiter(rateLimits.api));

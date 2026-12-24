@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
@@ -138,6 +139,18 @@ describe("API basics", () => {
       .send('{"email":')
       .expect(400);
     expect(badJson.body.message).toMatch(/not valid JSON/);
+  });
+
+  it("answers 503 with a readable message while the database is away", async () => {
+    const { app } = makeApp();
+    Object.defineProperty(mongoose.connection, "readyState", { value: 0, configurable: true });
+
+    const res = await request(app).post("/api/auth/login").send({ email: "a@example.test", password: "x" }).expect(503);
+    expect(res.body).toMatchObject({ code: "DATABASE_DOWN", message: expect.stringMatching(/try again/) });
+    await request(app).get("/api/health").expect(503, { status: "degraded", db: "down" });
+
+    delete mongoose.connection.readyState;
+    await request(app).get("/api/health").expect(200);
   });
 
   it("sends security headers", async () => {
