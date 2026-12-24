@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
@@ -34,9 +35,9 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.1.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.1.7",
     "vite": "^6.3.5",
-    "vitest": "^3.1.4"
+    "vitest": "^5.1.2"
   }
 }

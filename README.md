@@ -2,9 +2,11 @@
 
 Real-time one-to-one messaging: text, photos, typing indicators, read receipts and presence, on every device you're signed in on.
 
-**[Live demo](https://chat-app-voxella-1.onrender.com/)** · Express · Socket.IO · MongoDB · React 19 · Tailwind CSS 4
+**[Live demo](https://voxella-chat.vercel.app/)** · Express · Socket.IO · MongoDB · React 19 · Tailwind CSS 4
 
-![VoxElla, light theme](docs/screenshots/chat-light.png)
+![The demo: Ana's laptop and Luka's phone side by side, Luka is typing](docs/screenshots/demo.png)
+
+The demo puts both sides of a chat on one page, so you can write as one person and watch it arrive at the other. It is the real web app. Only the server is missing: [`src/demo/server.js`](chat-app-frontend/src/demo/server.js) answers the same requests and sends the same events inside the browser.
 
 | Dark theme, someone typing | Phone |
 |---|---|
@@ -33,7 +35,7 @@ chat-app-backend/            Express 5 API + Socket.IO
   src/services/              conversation and message logic
   src/realtime/socket.js     socket auth, presence, typing, emit helpers
   src/lib/storage.js         Cloudinary when configured, local disk otherwise
-  scripts/seed.js            demo data
+  scripts/seed.js            demo people and conversations (seed-data.js, shared with the public demo)
   scripts/migrate-conversations.js   one-off upgrade of v1 data
   test/                      Vitest + Supertest + real Socket.IO clients
 
@@ -42,6 +44,7 @@ chat-app-frontend/           React 19 + Vite
   src/lib/socket.js          socket events → store
   src/components/            sidebar, chat, details, UI primitives
   src/pages/                 auth, chat, settings
+  src/demo/                  the public demo, built with npm run build:demo
 ```
 
 ### Data model
@@ -117,8 +120,8 @@ Cloudinary is optional. Without it, photos are saved to `chat-app-backend/upload
 ## Tests
 
 ```bash
-cd chat-app-backend && npm test     # 39 tests: auth, users, conversations, messages, sockets
-cd chat-app-frontend && npm test    # 23 tests: chat store, composer, formatting
+cd chat-app-backend && npm test     # 40 tests: auth, users, conversations, messages, sockets
+cd chat-app-frontend && npm test    # 27 tests: chat store, composer, formatting, demo server
 npm run lint                        # both projects, from the repository root
 ```
 
@@ -132,7 +135,9 @@ The API tests run against a throwaway in-memory MongoDB that downloads itself on
 | Start command | `npm start` |
 | Environment | `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLOUDINARY_*` |
 
-In production the API also serves the built frontend, so everything runs on one origin. To host the frontend separately, set `CORS_ORIGIN` on the API and `VITE_API_URL` on the frontend. The cookie then switches to `SameSite=None; Secure`.
+In production the API also serves the built frontend, so everything runs on one origin. The site opens even while MongoDB is away: the API answers 503 and connects as soon as the database is back. To host the frontend separately, set `CORS_ORIGIN` on the API and `VITE_API_URL` on the frontend. The cookie then switches to `SameSite=None; Secure`.
+
+The demo is a static site. On Vercel, set the root directory to `chat-app-frontend`; the rest is in `vercel.json`.
 
 **Upgrading from v1:** run `npm run migrate` once in `chat-app-backend` against the production database. It groups the existing messages into conversations and lower-cases email addresses. Running it again is safe.
 

@@ -9,7 +9,7 @@
  */
 import "dotenv/config";
 import crypto from "node:crypto";
-import zlib from "node:zlib";
+import fs from "node:fs";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { loadEnv } from "../src/config/env.js";
@@ -17,61 +17,11 @@ import { createStorage } from "../src/lib/storage.js";
 import { Conversation } from "../src/models/Conversation.js";
 import { Message } from "../src/models/Message.js";
 import { User } from "../src/models/User.js";
+import { PASSWORD, people, threads } from "./seed-data.js";
 
-const PASSWORD = "password123";
 const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-const people = {
-  ana: { fullName: "Ana Petrović", status: "Product designer · Belgrade" },
-  luka: { fullName: "Luka Jovanović", status: "Shipping the mobile release 🚀" },
-  mia: { fullName: "Mia Novak", status: "Out hiking until Monday" },
-  daniel: { fullName: "Daniel Weber", status: "Frontend @ Northwind" },
-  sofia: { fullName: "Sofia Rossi", status: "Coffee first ☕" },
-  jonas: { fullName: "Jonas Berg", status: "" },
-  elena: { fullName: "Elena Popescu", status: "Recruiting · always happy to chat" },
-};
-
-// [from, text, minutes ago, { image?, unread? }]
-const threads = {
-  luka: [
-    ["luka", "Morning! Did you see the crash report from last night?", 190],
-    ["ana", "Just now. Looks like the image cache again", 186],
-    ["luka", "Yep. I pushed a fix, waiting for CI", 185],
-    ["ana", "Nice, ping me when it's green and I'll test on my phone", 183],
-    ["luka", "Green ✅", 40],
-    ["luka", "Here's the new onboarding screen we talked about", 6, { image: [124, 58, 237], unread: true }],
-    ["luka", "Thoughts before I send it to the team?", 5, { unread: true }],
-  ],
-  daniel: [
-    ["daniel", "Can we move the design review to 3pm?", 300],
-    ["ana", "Works for me", 296],
-    ["daniel", "Great. I'll share the Figma link in the invite", 295],
-    ["ana", "Perfect, see you then 👋", 120],
-  ],
-  mia: [
-    ["mia", "Are you joining us on Saturday?", DAY / MINUTE + 200],
-    ["ana", "Which trail are you doing?", DAY / MINUTE + 190],
-    ["mia", "Avala, the long loop. Leaving at 8", DAY / MINUTE + 185],
-    ["ana", "I'm in! I'll bring snacks", DAY / MINUTE + 160],
-    ["mia", "You're the best 😄", DAY / MINUTE + 158],
-  ],
-  sofia: [
-    ["ana", "Thanks for the intro to your team yesterday!", 2 * DAY / MINUTE + 100],
-    ["sofia", "Of course! They loved the prototype", 2 * DAY / MINUTE + 60],
-    ["sofia", "Coffee next week to talk about the next sprint?", 2 * DAY / MINUTE + 59, { unread: true }],
-  ],
-  elena: [
-    ["elena", "Hi Ana, I came across your portfolio. Do you have a minute this week?", 3 * DAY / MINUTE],
-    ["ana", "Hi Elena! Sure, Thursday afternoon works best for me", 3 * DAY / MINUTE - 30],
-    ["ana", "Here's my latest case study as well", 3 * DAY / MINUTE - 29, { image: [14, 165, 233] }],
-  ],
-  jonas: [
-    ["jonas", "Sent you the invoice for the illustrations", 6 * DAY / MINUTE],
-    ["ana", "Got it, paying today. Thanks Jonas!", 6 * DAY / MINUTE - 45],
-  ],
-};
+const DAY = 24 * 60 * MINUTE;
+const SCREENSHOTS = new URL("../../docs/screenshots/", import.meta.url);
 
 const env = loadEnv();
 const storage = createStorage(env);
@@ -110,7 +60,7 @@ for (const [handle, lines] of Object.entries(threads)) {
     const sender = users[from];
     const receiver = sender === me ? other : me;
     const createdAt = new Date(now - minutesAgo * MINUTE);
-    const image = options.image ? (await storage.saveImage(gradientPng(options.image), "messages")).url : undefined;
+    const image = options.photo ? (await storage.saveImage(screenshot(options.photo), "messages")).url : undefined;
     // Ana's last message to Elena hasn't been seen yet; everything else older than the unread ones has.
     const read = !options.unread && !(handle === "elena" && from === "ana");
     docs.push({
@@ -157,46 +107,6 @@ function objectIdAt(date) {
   return new mongoose.Types.ObjectId(seconds + crypto.randomBytes(8).toString("hex"));
 }
 
-/** A small diagonal gradient PNG standing in for a shared photo. */
-function gradientPng([r, g, b], width = 640, height = 420) {
-  const rows = [];
-  for (let y = 0; y < height; y++) {
-    const row = Buffer.alloc(1 + width * 3);
-    for (let x = 0; x < width; x++) {
-      const t = (x / width + y / height) / 2;
-      row[1 + x * 3] = Math.round(r + (255 - r) * t * 0.55);
-      row[2 + x * 3] = Math.round(g + (255 - g) * t * 0.55);
-      row[3 + x * 3] = Math.round(b + (255 - b) * t * 0.35);
-    }
-    rows.push(row);
-  }
-  const chunk = (type, data) => {
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8; // bit depth
-  header[9] = 2; // truecolour RGB
-  const buffer = Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", header),
-    chunk("IDAT", zlib.deflateSync(Buffer.concat(rows))),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-  return { buffer, mimetype: "image/png", originalname: "photo.png" };
-}
-
-function crc32(buffer) {
-  let crc = ~0;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-  }
-  return ~crc >>> 0;
+function screenshot(name) {
+  return { buffer: fs.readFileSync(new URL(name, SCREENSHOTS)), mimetype: name.endsWith("png") ? "image/png" : "image/jpeg", originalname: name };
 }
