@@ -2,7 +2,7 @@
 
 Real-time one-to-one messaging: text, photos, typing indicators, read receipts and presence, on every device you're signed in on.
 
-**[Live demo](https://voxella-chat.vercel.app/)** · Express · Socket.IO · MongoDB · React 19 · Tailwind CSS 4
+**[Live demo](https://voxella-demo.vercel.app/)** · Express · Socket.IO · MongoDB · React 19 · Tailwind CSS 4
 
 ![The demo: Ana's laptop and Luka's phone side by side, Luka is typing](docs/screenshots/demo.png)
 
