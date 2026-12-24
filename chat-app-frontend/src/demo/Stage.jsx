@@ -19,7 +19,11 @@ export default function Stage() {
   // Luka writes first, so the page explains itself.
   useEffect(() => {
     const luka = sessions.luka;
-    const typing = setTimeout(() => demo.typing(luka.userId, { conversationId: chat, isTyping: true }), 1500);
+    const typing = setTimeout(() => {
+      demo.typing(luka.userId, { conversationId: chat, isTyping: true });
+      // Both windows put the cursor in their message box, and the last one keeps it. Give it to Ana.
+      if (sideBySide) document.querySelector("[data-person=ana]").contentDocument.querySelector("textarea")?.focus();
+    }, 1500);
     const sending = setTimeout(
       () => demo.request(luka, "POST", `/conversations/${chat}/messages`, { body: { text: "Write something back, I'll see you typing 👀" } }),
       3500,
